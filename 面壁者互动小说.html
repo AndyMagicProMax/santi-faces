@@ -1881,15 +1881,19 @@ const STORY = {
 
 /* 角色立绘：选角卡低透明度背景 + 故事页右下角；name 为选角卡名字UI图 */
 const PORTRAITS = {
-  luoji:  { img:"assets/luoji.webp",  thumb:"assets/luoji-s.webp",  name:"assets/luoji-name.webp",  nameS:"assets/luoji-name-s.webp",  alt:"罗辑" },
-  taylor: { img:"assets/taylor.webp", thumb:"assets/taylor-s.webp", name:"assets/taylor-name.webp", nameS:"assets/taylor-name-s.webp", alt:"泰勒" },
-  reidiaz:{ img:"assets/reidiaz.webp", thumb:"assets/reidiaz-s.webp", name:"assets/reidiaz-name.webp", nameS:"assets/reidiaz-name-s.webp", alt:"雷迪亚兹" },
-  hines:  { img:"assets/hines.webp",  thumb:"assets/hines-s.webp",  name:"assets/hines-name.webp",  nameS:"assets/hines-name-s.webp",  alt:"希恩斯" },
-  vonneumann:{ img:"assets/vonneumann.webp", thumb:"assets/vonneumann-s.webp", name:"assets/vonneumann-name.webp", nameS:"assets/vonneumann-name-s.webp", alt:"冯·诺依曼" },
-  mozi:   { img:"assets/mozi.webp", thumb:"assets/mozi-s.webp", name:"assets/mozi-name.webp", nameS:"assets/mozi-name-s.webp", alt:"墨子" },
-  yamazaki:{ img:"assets/yamazaki.webp", thumb:"assets/yamazaki-s.webp", name:"assets/yamazaki-name.webp", nameS:"assets/yamazaki-name-s.webp", alt:"山杉惠子" },
-  self:   { img:"assets/luoji.webp", thumb:"assets/luoji-s.webp", name:"assets/luoji-self-name.webp", nameS:"assets/luoji-self-name-s.webp", alt:"罗辑（自破）" }
+  luoji:  { img:"assets/luoji.webp",  thumb:"assets/luoji-s.webp",  thumbM:"assets/luoji-m.webp",  name:"assets/luoji-name.webp",  nameS:"assets/luoji-name-s.webp",  alt:"罗辑" },
+  taylor: { img:"assets/taylor.webp", thumb:"assets/taylor-s.webp", thumbM:"assets/taylor-m.webp", name:"assets/taylor-name.webp", nameS:"assets/taylor-name-s.webp", alt:"泰勒" },
+  reidiaz:{ img:"assets/reidiaz.webp", thumb:"assets/reidiaz-s.webp", thumbM:"assets/reidiaz-m.webp", name:"assets/reidiaz-name.webp", nameS:"assets/reidiaz-name-s.webp", alt:"雷迪亚兹" },
+  hines:  { img:"assets/hines.webp",  thumb:"assets/hines-s.webp",  thumbM:"assets/hines-m.webp",  name:"assets/hines-name.webp",  nameS:"assets/hines-name-s.webp",  alt:"希恩斯" },
+  vonneumann:{ img:"assets/vonneumann.webp", thumb:"assets/vonneumann-s.webp", thumbM:"assets/vonneumann-m.webp", name:"assets/vonneumann-name.webp", nameS:"assets/vonneumann-name-s.webp", alt:"冯·诺依曼" },
+  mozi:   { img:"assets/mozi.webp", thumb:"assets/mozi-s.webp", thumbM:"assets/mozi-m.webp", name:"assets/mozi-name.webp", nameS:"assets/mozi-name-s.webp", alt:"墨子" },
+  yamazaki:{ img:"assets/yamazaki.webp", thumb:"assets/yamazaki-s.webp", thumbM:"assets/yamazaki-m.webp", name:"assets/yamazaki-name.webp", nameS:"assets/yamazaki-name-s.webp", alt:"山杉惠子" },
+  self:   { img:"assets/luoji.webp", thumb:"assets/luoji-s.webp", thumbM:"assets/luoji-m.webp", name:"assets/luoji-self-name.webp", nameS:"assets/luoji-self-name-s.webp", alt:"罗辑（自破）" }
 };
+
+/* 小屏只要 480px 版本：手机立绘最高 210px，2 倍屏也够用 */
+const SMALL_SCREEN = ()=> window.matchMedia('(max-width:720px)').matches;
+function pimg(p){ return SMALL_SCREEN() ? (p.thumbM || p.thumb || p.img) : (p.thumb || p.img); }
 /* 剧情场景前缀 → 立绘角色 */
 function scenePortrait(sceneId){
   if(sceneId.startsWith("luoji_") && !sceneId.startsWith("luoji_wb_")) return "luoji";
@@ -2215,7 +2219,7 @@ function renderSelect(){
     return `
     <div class="role-cell">
       <div class="role-card ${r.side} ${p?"portrait-card":""} ${r.playable?"":"locked"}"
-           ${p?`style="--portrait:url('${p.thumb||p.img}')"`:``}
+           ${p?`style="--portrait:url('${pimg(p)}')"`:``}
            onclick="${r.playable ? `startRole('${r.line}')` : ``}">
         <div class="no">${r.no}</div>
         ${p ? `<img class="name-img" loading="lazy" decoding="async" src="${p.nameS||p.name}" alt="${p.alt}">` : `<div class="name">${r.name}</div>`}
@@ -2300,7 +2304,7 @@ function renderStory(sceneId){
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5 8 12l7 7"/></svg>上一章
       </button>
     </div>
-    ${showPortrait ? `<img class="portrait" loading="lazy" decoding="async" src="${PORTRAITS[pk].thumb||PORTRAITS[pk].img}" alt="${PORTRAITS[pk].alt}">` : ""}`;
+    ${showPortrait ? `<img class="portrait" loading="lazy" decoding="async" src="${pimg(PORTRAITS[pk])}" alt="${PORTRAITS[pk].alt}">` : ""}`;
   typewriter(s.text, ()=>showChoices(s));
 }
 

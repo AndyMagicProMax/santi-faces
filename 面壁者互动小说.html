@@ -7,6 +7,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%238fc4d4' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%238fc4d4'/%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<!-- 首屏四张图提前并行下载，不再等 CSS/JS 解析完才发起请求 -->
+<link rel="preload" as="image" href="assets/background-s.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/title-s.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/btn-start-s.webp">
+<link rel="preload" as="image" href="assets/btn-graph-s.webp">
 <meta name="description" content="《三体》同人互动小说：你是隐藏思想的面壁者，还是看穿一切的破壁人？十六个结局，两种身份，七位角色，知识图谱与云端存档。">
 <link rel="canonical" href="https://andymagicpromax.github.io/santi-faces/">
 <meta property="og:type" content="website">
@@ -52,7 +58,7 @@ body{
    这样无论页面多长、滚到哪里、窗口多大，蒙版都完整覆盖，不会出现横向明暗接缝 */
 body::before{
   content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:-3;pointer-events:none;
-  background:url("assets/background.webp") center center / cover no-repeat;
+  background:url("assets/background-s.webp") center center / cover no-repeat;
 }
 body::after{
   content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:-2;pointer-events:none;
@@ -1875,14 +1881,14 @@ const STORY = {
 
 /* 角色立绘：选角卡低透明度背景 + 故事页右下角；name 为选角卡名字UI图 */
 const PORTRAITS = {
-  luoji:  { img:"assets/luoji.webp",  name:"assets/luoji-name.webp",  alt:"罗辑" },
-  taylor: { img:"assets/taylor.webp", name:"assets/taylor-name.webp", alt:"泰勒" },
-  reidiaz:{ img:"assets/reidiaz.webp", name:"assets/reidiaz-name.webp", alt:"雷迪亚兹" },
-  hines:  { img:"assets/hines.webp",  name:"assets/hines-name.webp",  alt:"希恩斯" },
-  vonneumann:{ img:"assets/vonneumann.webp", name:"assets/vonneumann-name.webp", alt:"冯·诺依曼" },
-  mozi:   { img:"assets/mozi.webp", name:"assets/mozi-name.webp", alt:"墨子" },
-  yamazaki:{ img:"assets/yamazaki.webp", name:"assets/yamazaki-name.webp", alt:"山杉惠子" },
-  self:   { img:"assets/luoji.webp", name:"assets/luoji-self-name.webp", alt:"罗辑（自破）" }
+  luoji:  { img:"assets/luoji.webp",  thumb:"assets/luoji-s.webp",  name:"assets/luoji-name.webp",  nameS:"assets/luoji-name-s.webp",  alt:"罗辑" },
+  taylor: { img:"assets/taylor.webp", thumb:"assets/taylor-s.webp", name:"assets/taylor-name.webp", nameS:"assets/taylor-name-s.webp", alt:"泰勒" },
+  reidiaz:{ img:"assets/reidiaz.webp", thumb:"assets/reidiaz-s.webp", name:"assets/reidiaz-name.webp", nameS:"assets/reidiaz-name-s.webp", alt:"雷迪亚兹" },
+  hines:  { img:"assets/hines.webp",  thumb:"assets/hines-s.webp",  name:"assets/hines-name.webp",  nameS:"assets/hines-name-s.webp",  alt:"希恩斯" },
+  vonneumann:{ img:"assets/vonneumann.webp", thumb:"assets/vonneumann-s.webp", name:"assets/vonneumann-name.webp", nameS:"assets/vonneumann-name-s.webp", alt:"冯·诺依曼" },
+  mozi:   { img:"assets/mozi.webp", thumb:"assets/mozi-s.webp", name:"assets/mozi-name.webp", nameS:"assets/mozi-name-s.webp", alt:"墨子" },
+  yamazaki:{ img:"assets/yamazaki.webp", thumb:"assets/yamazaki-s.webp", name:"assets/yamazaki-name.webp", nameS:"assets/yamazaki-name-s.webp", alt:"山杉惠子" },
+  self:   { img:"assets/luoji.webp", thumb:"assets/luoji-s.webp", name:"assets/luoji-self-name.webp", nameS:"assets/luoji-self-name-s.webp", alt:"罗辑（自破）" }
 };
 /* 剧情场景前缀 → 立绘角色 */
 function scenePortrait(sceneId){
@@ -1991,11 +1997,11 @@ function renderHome(){
     <div class="home">
       <div class="kicker">三体 · 同人互动小说</div>
       ${whoLine()}
-      <img class="title-img" src="assets/title.webp" alt="面壁">
+      <img class="title-img" src="assets/title-s.webp" alt="面壁" fetchpriority="high" decoding="async">
       <p class="sub">你的思想即是战场。选择成为隐藏战略的面壁者，或看穿一切的破壁人。
       每一次选择，都通向不同的结局。</p>
-      <button class="ui-btn" onclick="location.hash='#select'"><img src="assets/btn-start.webp" alt="开始游戏"></button>
-      <button class="ui-btn" onclick="location.hash='#archive'"><img src="assets/btn-graph.webp" alt="《三体》知识图谱"></button>
+      <button class="ui-btn" onclick="location.hash='#select'"><img src="assets/btn-start-s.webp" alt="开始游戏" decoding="async"></button>
+      <button class="ui-btn" onclick="location.hash='#archive'"><img src="assets/btn-graph-s.webp" alt="《三体》知识图谱" decoding="async"></button>
       <div class="save-dock">
         <button class="save-tab" id="saveTab"
           onmouseenter="openSavePanel(this,false)" onmouseleave="scheduleSaveClose()"
@@ -2209,10 +2215,10 @@ function renderSelect(){
     return `
     <div class="role-cell">
       <div class="role-card ${r.side} ${p?"portrait-card":""} ${r.playable?"":"locked"}"
-           ${p?`style="--portrait:url('${p.img}')"`:``}
+           ${p?`style="--portrait:url('${p.thumb||p.img}')"`:``}
            onclick="${r.playable ? `startRole('${r.line}')` : ``}">
         <div class="no">${r.no}</div>
-        ${p ? `<img class="name-img" loading="lazy" decoding="async" src="${p.name}" alt="${p.alt}">` : `<div class="name">${r.name}</div>`}
+        ${p ? `<img class="name-img" loading="lazy" decoding="async" src="${p.nameS||p.name}" alt="${p.alt}">` : `<div class="name">${r.name}</div>`}
         <div class="brief">${r.brief}</div>
       </div>
       <div class="line-panel ${r.side}">
@@ -2294,7 +2300,7 @@ function renderStory(sceneId){
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5 8 12l7 7"/></svg>上一章
       </button>
     </div>
-    ${showPortrait ? `<img class="portrait" loading="lazy" decoding="async" src="${PORTRAITS[pk].img}" alt="${PORTRAITS[pk].alt}">` : ""}`;
+    ${showPortrait ? `<img class="portrait" loading="lazy" decoding="async" src="${PORTRAITS[pk].thumb||PORTRAITS[pk].img}" alt="${PORTRAITS[pk].alt}">` : ""}`;
   typewriter(s.text, ()=>showChoices(s));
 }
 
@@ -2716,7 +2722,7 @@ async function makeAchPoster(a, plain){
   if(a.final && !plain){
     // 全收集：文字为主画面，正中金属「面壁」标题，不放立绘
     try{
-      const img = await loadImage("assets/ach-title.png");
+      const img = await loadImage("assets/ach-title.webp");
       const TW = 560, TH = Math.round(TW * img.height / img.width);
       const tx = (W - TW) / 2, ty = 490;
       const glow = g.createRadialGradient(W*.5, ty + TH*.5, 30, W*.5, ty + TH*.5, 400);
@@ -4373,18 +4379,29 @@ window.addEventListener("load", router);
   const BGM_SRC = "assets/bgm.mp3";
   function ensureSrc(){ if(!bgm.getAttribute("src")) bgm.src = BGM_SRC; }
   function tryPlay(){ ensureSrc(); bgm.play().catch(()=>{}); }
-  let bgmWarmed = false;
-  function warm(){
-    if(bgmWarmed) return;
-    bgmWarmed = true;
-    ensureSrc(); bgm.load(); tryPlay();
+  let bgmWarmed = false, bgmWarmQueued = false;
+  /* 7MB 音频会抢图片带宽：默认等 window.load 之后再预热，用户主动点页面时则立即加载 */
+  function warm(now){
+    if(bgmWarmed || bgmWarmQueued) return;
+    const fire = ()=>{
+      bgmWarmQueued = false;
+      if(bgmWarmed) return;
+      bgmWarmed = true;
+      ensureSrc(); bgm.load(); tryPlay();
+    };
+    if(now || document.readyState === "complete"){ fire(); return; }
+    bgmWarmQueued = true;
+    window.addEventListener("load", ()=>{
+      const idle = window.requestIdleCallback || (f=>setTimeout(f, 1500));
+      setTimeout(()=>idle(fire, {timeout: 5000}), 600);
+    }, {once:true});
   }
   window.santiBgmWarm = warm;     /* 登录页静音，登录成功后由 enterGame 调用一次 */
   window.santiBgmStop = function(){ try{ bgm.pause(); }catch(e){} bgm.removeAttribute("src"); try{ bgm.load(); }catch(e){} bgmWarmed = false; };
   /* 浏览器拦截无声自动播放时，在用户首次点击/按键后解锁播放（仅在已登录状态下） */
   function unlock(){
     if(!AUTH) return;
-    warm();
+    warm(true);
     document.removeEventListener("pointerdown", unlock);
     document.removeEventListener("keydown", unlock);
   }

@@ -3380,23 +3380,34 @@ function toastMsg(text){
 /* —— Supabase 请求 —— */
 async function sbFetch(path, opt){
   opt = opt || {};
-  const headers = Object.assign({ "apikey": SB_KEY, "Content-Type": "application/json" }, opt.headers || {});
-  headers.Authorization = "Bearer " + (opt.token || SB_KEY);
-  const res = await fetch(SB_URL + path, {
-    method: opt.method || "GET",
-    headers: headers,
-    body: opt.body != null ? JSON.stringify(opt.body) : undefined
-  });
-  const txt = await res.text();
-  let data = null;
-  if(txt){ try{ data = JSON.parse(txt); }catch(e){ data = txt; } }
-  if(!res.ok){
-    const msg = (data && (data.message || data.msg || data.error_description || data.error)) || ("请求失败 HTTP " + res.status);
-    const err = new Error(msg);
-    err.status = res.status; err.data = data;
-    throw err;
+  const maxRetries = 2;            /* 仅对网络层错误（连接中断/超时）自动重试，后端返回的 4xx/5xx 不重试 */
+  let lastErr = null;
+  for(let attempt=0; attempt<=maxRetries; attempt++){
+    try{
+      const headers = Object.assign({ "apikey": SB_KEY, "Content-Type": "application/json" }, opt.headers || {});
+      headers.Authorization = "Bearer " + (opt.token || SB_KEY);
+      const res = await fetch(SB_URL + path, {
+        method: opt.method || "GET",
+        headers: headers,
+        body: opt.body != null ? JSON.stringify(opt.body) : undefined
+      });
+      const txt = await res.text();
+      let data = null;
+      if(txt){ try{ data = JSON.parse(txt); }catch(e){ data = txt; } }
+      if(!res.ok){
+        const msg = (data && (data.message || data.msg || data.error_description || data.error)) || ("请求失败 HTTP " + res.status);
+        const err = new Error(msg);
+        err.status = res.status; err.data = data;
+        throw err;
+      }
+      return data;
+    }catch(e){
+      lastErr = e;
+      if(e.status) throw e;         /* 后端明确返回的错误，直接抛出，不重试 */
+      if(attempt < maxRetries) await new Promise(r=>setTimeout(r, 600*(attempt+1)));
+    }
   }
-  return data;
+  throw lastErr;
 }
 function applySession(t){
   AUTH.access = t.access_token;
@@ -3593,7 +3604,7 @@ function friendlyAuthError(err, mode){
   if(/Email not confirmed/i.test(m)) return "账号还需要邮箱验证，请联系管理员开启自动确认";
   if(/Password should be|password.*6/i.test(m)) return "密码不符合要求，至少 6 位";
   if(/signups? not allowed|disabled/i.test(m)) return "当前已关闭注册，请稍后再试";
-  if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return "连不上服务器，请检查网络后重试";
+  if(/Failed to fetch|NetworkError|Load failed|NetworkError when/i.test(m)) return "网络连接被中断，已自动重试仍失败，请检查网络或稍后再试";
   if(/rate limit|too many/i.test(m)) return "操作太频繁，稍等一分钟再试";
   return m || (mode === "register" ? "注册失败，请稍后重试" : "登录失败，请稍后重试");
 }
